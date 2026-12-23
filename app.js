@@ -88,6 +88,43 @@ $('csv').onclick = () => {
   a.download = 'nasem-result.csv'; a.click();
 };
 
+// SALib is only used by nasem_dairy's sensitivity tool, which this app does not use.
+const STUB = `
+import sys, types, importlib.abc, importlib.util
+class _Stub(importlib.abc.MetaPathFinder, importlib.abc.Loader):
+    def find_spec(self, name, path=None, target=None):
+        if name == "SALib" or name.startswith("SALib."):
+            return importlib.util.spec_from_loader(name, self, is_package=True)
+    def create_module(self, spec):
+        return None
+    def exec_module(self, module):
+        def missing(attr):
+            if attr.startswith("__"):
+                raise AttributeError(attr)
+            return types.SimpleNamespace()
+        module.__getattr__ = missing
+sys.meta_path.insert(0, _Stub())
+`;
+
+// Install any other missing dependency and retry.
+async function importModel() {
+  py.runPython(STUB);
+  const tried = new Set();
+  for (;;) {
+    try { py.runPython('import nasem_dairy'); return; }
+    catch (e) {
+      const name = /No module named '([^'.]+)/.exec(e.message)?.[1];
+      if (!name || tried.has(name)) throw e;
+      tried.add(name);
+      $('status').textContent = 'در حال نصب وابستگی: ' + name;
+      await py.loadPackage('micropip');
+      try { await py.loadPackage(name); } catch (x) {}
+      try { py.runPython('import ' + name); }
+      catch (x) { await py.pyimport('micropip').install(name); }
+    }
+  }
+}
+
 (async () => {
   try {
     if ('serviceWorker' in navigator) {
@@ -99,6 +136,7 @@ $('csv').onclick = () => {
     py = await loadPyodide();
     await py.loadPackage(['micropip', 'numpy', 'pandas']);
     await py.runPythonAsync('import micropip\nawait micropip.install("nasem_dairy==1.0.2", deps=False)');
+    await importModel();
     py.runPython(await (await fetch('model.py')).text());
     const d = JSON.parse(py.globals.get('defaults')());
     nameKey = Object.keys(d.diet[0]).find(k => typeof d.diet[0][k] === 'string');
