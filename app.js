@@ -9,7 +9,7 @@ const save = () => { try { localStorage.setItem('nasem-input', JSON.stringify({d
 function drawDiet() {
   $('diet').replaceChildren(...diet.map((r, i) => {
     const row = el('div'); row.className = 'row';
-    const inp = el('input'); inp.type = 'number'; inp.step = '0.01'; inp.min = '0'; inp.value = r[kgKey];
+    const inp = el('input'); inp.type = 'number'; inp.step = '0.01'; inp.min = '0'; inp.value = Math.round(r[kgKey] * 1000) / 1000;
     inp.setAttribute('aria-label', r[nameKey]);
     inp.oninput = () => { r[kgKey] = Number(inp.value); save(); };
     const del = el('button', '×'); del.setAttribute('aria-label', 'حذف ' + r[nameKey]);
@@ -125,6 +125,25 @@ async function importModel() {
   }
 }
 
+// Android Chrome shows <datalist> unreliably, so draw the suggestions here.
+function setupSuggest(feeds) {
+  const input = $('newfeed'), list = el('div');
+  input.removeAttribute('list'); input.autocomplete = 'off';
+  list.style.cssText = 'max-height:260px;overflow-y:auto;direction:ltr';
+  input.parentElement.after(list);
+  const show = () => {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    list.replaceChildren(...feeds.filter(f => words.every(w => f.toLowerCase().includes(w))).map(f => {
+      const b = el('button', f); b.type = 'button';
+      b.style.cssText = 'display:block;width:100%;text-align:left;margin-bottom:4px';
+      b.onclick = () => { input.value = f; list.replaceChildren(); };
+      return b;
+    }));
+  };
+  input.oninput = input.onfocus = show;
+  $('add').addEventListener('click', () => list.replaceChildren());
+}
+
 (async () => {
   try {
     if ('serviceWorker' in navigator) {
@@ -145,9 +164,9 @@ async function importModel() {
     try { saved = JSON.parse(localStorage.getItem('nasem-input')); } catch (e) {}
     diet = saved?.diet ?? d.diet;
     animal = {...d.animal, ...saved?.animal};
-    d.feeds.forEach(f => { const o = el('option'); o.value = f; $('feeds').append(o); });
+    setupSuggest(d.feeds);
     drawDiet(); drawAnimal();
     $('run').disabled = false;
-    $('status').textContent = 'آماده است. داده‌های اولیه، سناریوی نمونه گاو شیرده است.';
+    $('status').textContent = `آماده است (${d.feeds.length} خوراک در کتابخانه). داده‌های اولیه، سناریوی نمونه گاو شیرده است.`;
   } catch (e) { $('status').textContent = 'راه‌اندازی انجام نشد. اینترنت را بررسی و صفحه را دوباره باز کنید.'; fail(e); }
 })();
