@@ -1,5 +1,15 @@
 const $ = id => document.getElementById(id);
 const LABELS = {Mlk_Prod_comp:'تولید شیر پیش‌بینی‌شده (kg)',Mlk_Prod_MPalow:'شیر مجاز بر پایه MP (kg)',Mlk_Prod_NEalow:'شیر مجاز بر پایه انرژی (kg)',An_MEIn:'ME دریافتی (Mcal/d)',Trg_MEuse:'ME مورد نیاز هدف (Mcal/d)',An_MPIn_g:'MP دریافتی (g/d)',An_MPuse_g_Trg:'MP مورد نیاز هدف (g/d)',An_RDPIn_g:'RDP دریافتی (g/d)',An_DCADmeq:'DCAD (meq)'};
+for (const [aa, fa] of [['Met', 'متیونین'], ['Lys', 'لیزین']]) Object.assign(LABELS, {
+  [`Dt_${aa}In`]: `کل ${fa} خورده‌شده (g/d)`,
+  [`Dt_${aa}RUPIn`]: `${fa} همراه RUP (g/d)`,
+  [`Dt_Id${aa}RUPIn`]: `${fa} قابل‌هضم از RUP (g/d)`,
+  [`An_Id${aa}In`]: `کل ${fa} قابل‌هضم (g/d)`,
+  [`${aa}_pctMP`]: `${fa} قابل‌هضم (درصد از MP)`
+});
+LABELS.Lys_Met = 'نسبت لیزین به متیونین قابل‌هضم';
+const VARS = {...LABELS, DtMetRUP_DtMet: 'سهم متیونین RUP از کل متیونین خوراک', DtLysRUP_DtLys: 'سهم لیزین RUP از کل لیزین خوراک', Body_Met_TP: 'درصد متیونین در پروتئین بدن', Body_Lys_TP: 'درصد لیزین در پروتئین بدن', EndMetProf: 'درصد متیونین در پروتئین اندوژنوس', EndLysProf: 'درصد لیزین در پروتئین اندوژنوس'};
+const pretty = v => v === 'pd.Series' ? 'به تفکیک خوراک' : (v.trim() !== '' && !isNaN(v) ? String(Math.round(Number(v) * 1000) / 1000) : v);
 let py, diet = [], animal = {}, current = null, baseline = null, nameKey, kgKey;
 
 const el = (tag, text) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; };
@@ -76,7 +86,7 @@ $('find').onclick = () => {
   try {
     const rows = JSON.parse(py.globals.get('search')($('q').value.trim()));
     const t = el('table');
-    rows.forEach(r => { const tr = el('tr'); tr.append(el('td', r[0]), el('td', r[1])); t.append(tr); });
+    rows.forEach(r => { const tr = el('tr'); tr.append(el('td', VARS[r[0]] ? `${VARS[r[0]]} — ${r[0]}` : r[0]), el('td', pretty(r[1]))); t.append(tr); });
     $('found').replaceChildren(rows.length ? t : el('p', 'متغیری با این نام پیدا نشد.'));
   } catch (e) { fail(e); }
 };

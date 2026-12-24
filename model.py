@@ -29,7 +29,24 @@ def run(diet_json, animal_json):
     animal.update(json.loads(animal_json))
     LAST = nd.nasem(user_diet=diet, animal_input=animal,
                     equation_selection=copy.deepcopy(EQ), infusion_input=copy.deepcopy(INF))
-    return json.dumps({k: plain(LAST.get_value(k)) for k in KEYS}, default=str)
+    res = {k: plain(LAST.get_value(k)) for k in KEYS}
+    res.update(amino_acids(LAST, res["An_MPIn_g"]))
+    return json.dumps(res, default=str)
+
+def amino_acids(out, mp):
+    res = {}
+    for aa in ("Met", "Lys"):
+        for k in (f"Dt_{aa}In", f"Dt_{aa}RUPIn", f"Dt_Id{aa}RUPIn", f"An_Id{aa}In"):
+            try:
+                res[k] = float(out.get_value(k))
+            except (TypeError, ValueError, KeyError):
+                pass
+        total = res.get(f"An_Id{aa}In")
+        if total is not None and mp:
+            res[f"{aa}_pctMP"] = total / mp * 100
+    if res.get("An_IdMetIn") and "An_IdLysIn" in res:
+        res["Lys_Met"] = res["An_IdLysIn"] / res["An_IdMetIn"]
+    return res
 
 def search(term):
     if LAST is None:
