@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f1218">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<title>جیره‌سنج NASEM</title>
+<style>
+:root{color-scheme:dark;--bg:#0f1218;--panel:#171b23;--field:#1d222c;--line:#2d333f;--gold:#e0a92e;--text:#e8eaf0;--mute:#98a0ae;--bad:#ff7b6b}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.7 Vazirmatn,sans-serif;padding:0 12px 96px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+h1{font-size:16px;margin:0;flex:1}
+#section{color:var(--gold);font-size:13px}
+#menubtn{width:40px;height:40px;padding:0;font-size:22px;line-height:1}
+#menu{position:absolute;top:56px;right:0;width:180px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:6px}
+#menu button{display:block;width:100%;text-align:right;border:0;background:none;color:var(--text)}
+#menu button[aria-current]{color:var(--gold);font-weight:700}
+#status{color:var(--mute);font-size:12px;margin:6px 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0 14px 8px;margin:12px 0}
+.panel>summary,.phead{display:block;list-style:none;padding:12px 14px;margin:0 -14px 8px;border-bottom:1px solid var(--line)}
+summary::-webkit-details-marker{display:none}
+.ptitle{display:flex;align-items:center;gap:10px}
+.ptitle b,.ptitle small{display:block}
+.ptitle b{font-size:15px}
+.icon{width:38px;height:38px;border-radius:10px;background:var(--field);display:grid;place-items:center;font-size:18px}
+small{color:var(--mute);font-size:11.5px}
+input,select{width:100%;height:40px;background:var(--field);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit}
+input{direction:ltr}
+button{background:var(--field);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font:inherit}
+button:disabled{opacity:.4}
+:focus-visible{outline:2px solid var(--gold)}
+.help{width:22px;height:22px;padding:0;margin:0 6px;border:1px solid #6b5420;border-radius:50%;background:#2a2313;color:var(--gold);font-size:12px;line-height:1;vertical-align:middle;flex:none}
+.note{grid-column:1/-1;background:var(--field);color:var(--mute);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:12px;direction:rtl;text-align:right}
+.item{padding:10px 0;border-bottom:1px solid var(--line)}
+.head,.how{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.head b{font-size:13px}
+.how{margin:6px 0}
+.del{border:0;background:none;color:var(--mute);font-size:20px;padding:0 8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:start}
+.field .title{display:flex;align-items:center;justify-content:space-between;min-height:24px;font-size:12px;color:var(--mute)}
+.panel>.field{margin:8px 0}
+.row{display:grid;gap:8px;margin:10px 0}
+.kv{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.kv label{font-size:13px;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.card small{display:block}.card b{font-size:19px;color:var(--gold)}
+.alert{background:#221c14;border:1px solid #6b4a14;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:12.5px}
+.bal{margin:12px 0}.track{position:relative;height:8px;background:var(--field);border-radius:4px;margin:6px 0 2px}
+.track i{display:block;height:100%;border-radius:4px}.track s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--text)}
+.res{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.res:last-child,.kv:last-child,.item:last-of-type{border-bottom:0}
+.val{text-align:left}.val b,.val small{display:block}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+td,th{border-bottom:1px solid var(--line);padding:8px 2px;text-align:right}
+th{color:var(--mute);font-weight:400}
+td+td,th+th{text-align:left}td small{display:block}
+.notecell{border:0;padding:0}
+.bar{position:fixed;bottom:0;right:0;left:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px}
+.bar button{flex:1}
+#run{background:var(--gold);border-color:var(--gold);color:#14100a;font-weight:700}
+#err{color:var(--bad);white-space:pre-wrap;direction:ltr;text-align:left;font-size:12px}
+</style>
+</head>
+<body>
+<header><button id="menubtn" type="button" aria-label="منوی بخش‌ها" aria-expanded="false" disabled>⋮</button><h1>جیره‌سنج NASEM 2021</h1><span id="section"></span><nav id="menu" hidden></nav></header>
+<p id="status" role="status">در حال آماده‌سازی. بار اول به اینترنت نیاز دارد و ممکن است چند دقیقه طول بکشد.</p>
+<div id="err"></div>
+<section id="results" aria-live="polite"></section>
+<details class="panel" open><summary><div class="ptitle"><span class="icon">🌾</span><div><b>جیره روزانه</b><small>Daily Ration</small></div></div></summary>
+  <div id="diet"></div>
+  <div class="row" style="grid-template-columns:1fr auto">
+    <input id="newfeed" list="feeds" placeholder="نام خوراک (انگلیسی)" aria-label="نام خوراک">
+    <button id="add">افزودن</button>
+  </div>
+  <datalist id="feeds"></datalist>
+</details>
+<details class="panel"><summary><div class="ptitle"><span class="icon">🐄</span><div><b>مشخصات دام</b><small>Animal Inputs</small></div></div></summary><div id="animal"></div></details>
+<details class="panel"><summary><div class="ptitle"><span class="icon">🔍</span><div><b>جست‌وجوی متغیرهای مدل</b><small>Model Variables</small></div></div></summary>
+  <div class="row" style="grid-template-columns:1fr auto">
+    <input id="q" placeholder="مثلاً Met یا Lys یا MiCP" aria-label="نام متغیر">
+    <button id="find" disabled>جست‌وجو</button>
+  </div>
+  <div id="found"></div>
+</details>
+<div class="bar">
+  <button id="run" disabled>محاسبه</button>
+  <button id="base" disabled>ثبت به‌عنوان شاهد</button>
+  <button id="csv" disabled>خروجی CSV</button>
+</div>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
